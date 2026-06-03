@@ -1,0 +1,16 @@
+{
+  "name": "@expense-tracker/shared",
+  "version": "1.0.0",
+  "description": "Shared types and utilities for expense tracker",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.25.67"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
+} 

@@ -1,0 +1,10 @@
+Be consise and efficient with your edits.
+When creatign a page, make sure to create a new folder in the src/pages directory and name it after the page.
+Page structure should be as follows:
+src/pages/PageName/
+    PageName.tsx -> main page component and sub components
+    create.tsx -> factory component for the page, 
+    PageName_presenter.ts -> mobx store , actions and logic for the page. Logic should all be here
+
+When writing mui code, always use Grid2 from mui6
+    

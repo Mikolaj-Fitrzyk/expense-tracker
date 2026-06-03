@@ -1,0 +1,51 @@
+{
+  "name": "expense-tracker-server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "test:setup": "npm run docker:up && DATABASE_URL=\"postgresql://prisma:prisma@localhost:5433/expense_tracker_test\" npx prisma db push",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "vitest run --config vitest.unit.config.mts",
+    "test:unit:watch": "vitest --watch --config vitest.unit.config.mts",
+    "test:integration": "npm run test:setup && vitest run --config vitest.integration.config.mts",
+    "test:integration:watch": "npm run test:setup && vitest --watch --config vitest.integration.config.mts",
+    "test:all": "npm run test:setup && vitest run",
+    "test:watch": "npm run test:setup && vitest --watch",
+    "test:clean": "npm run docker:down",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:studio": "prisma studio"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "^6.10.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/multer": "^1.4.13",
+    "cors": "^2.8.5",
+    "csv-parse": "^5.6.0",
+    "dotenv": "^17.0.0",
+    "express": "^5.1.0",
+    "fuse.js": "^7.1.0",
+    "loglevel": "^1.9.2",
+    "multer": "^2.0.1",
+    "path-to-regexp": "^6.3.0",
+    "zod": "^3.25.67"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.3",
+    "@types/supertest": "^6.0.3",
+    "prisma": "^6.10.1",
+    "supertest": "^7.1.1",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

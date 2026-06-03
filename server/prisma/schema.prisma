@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model UserAccount {
+  id        Int      @id @default(autoincrement())
+  firstName String   @map("first_name") @db.VarChar(50)
+  lastName  String   @map("last_name") @db.VarChar(50)
+  email     String   @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  transactionGroups    TransactionGroup[]
+  transactionCategories TransactionCategory[]
+  importTemplates      ImportTemplate[]
+  transactionMatches   TransactionMatch[]
+  transactions         Transaction[]
+
+  @@map("user_account")
+}
+
+model TransactionGroup {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  name      String   @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  user       UserAccount           @relation(fields: [userId], references: [id])
+  categories TransactionCategory[]
+
+  @@unique([userId, name])
+  @@map("transaction_group")
+}
+
+model TransactionCategory {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  name      String   @db.VarChar(50)
+  groupId   Int      @map("group_id")
+  type      String   @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  user    UserAccount        @relation(fields: [userId], references: [id])
+  group   TransactionGroup   @relation(fields: [groupId], references: [id])
+  matches TransactionMatch[]
+
+  @@unique([userId, groupId, name])
+  @@map("transaction_category")
+}
+
+model ImportTemplate {
+  id                    Int      @id @default(autoincrement())
+  userId                Int      @map("user_id")
+  name                  String   @db.VarChar(50)
+  dateColumn            Int      @map("date_column")
+  descriptionColumn     Int      @map("description_column")
+  bankAccountColumn     Int      @map("bank_account_column")
+  amountColumn          Int?     @map("amount_column")
+  creditColumn          Int?     @map("credit_column")
+  debitColumn           Int?     @map("debit_column")
+  hasSingleAmountColumn Boolean  @map("has_single_amount_column")
+  dateFormat            String   @map("date_format") @db.VarChar(50)
+  excludePatterns       String[] @map("exclude_patterns")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  user         UserAccount   @relation(fields: [userId], references: [id])
+  transactions Transaction[]
+
+  @@unique([userId, name])
+  @@map("import_template")
+}
+
+model TransactionMatch {
+  id         Int      @id @default(autoincrement())
+  userId     Int      @map("user_id")
+  categoryId Int      @map("category_id")
+  words      String
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  user         UserAccount         @relation(fields: [userId], references: [id])
+  category     TransactionCategory @relation(fields: [categoryId], references: [id])
+  transactions Transaction[]
+
+  @@unique([userId, categoryId, words])
+  @@map("transaction_match")
+}
+
+model Transaction {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @map("user_id")
+  transactionDate DateTime @map("transaction_date") @db.Date
+  value           Decimal  @db.Decimal(10, 2)
+  currency        String   @db.VarChar(10)
+  description     String
+  matchKey        String   @map("match_key")
+  bankAccount     String   @map("bank_account") @db.VarChar(50)
+  templateId      Int      @map("template_id")
+  matchId         Int      @map("match_id")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  // Relations
+  user     UserAccount      @relation(fields: [userId], references: [id])
+  template ImportTemplate   @relation(fields: [templateId], references: [id])
+  match    TransactionMatch @relation(fields: [matchId], references: [id])
+
+  @@index([userId, transactionDate], map: "idx_user_transaction_date")
+  @@map("transaction")
+}

@@ -1,0 +1,18 @@
+# The containers that compose the project
+services:
+  test-db:
+    image: postgres:13
+    restart: always
+    container_name: expense-tracker-test-db
+    ports:
+      - '5433:5432'
+    environment:
+      POSTGRES_USER: prisma
+      POSTGRES_PASSWORD: prisma
+      POSTGRES_DB: expense_tracker_test
+    # Optional: persist data during development
+    volumes:
+      - test_db_data:/var/lib/postgresql/data
+
+volumes:
+  test_db_data: 
